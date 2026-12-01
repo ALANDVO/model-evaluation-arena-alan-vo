@@ -13,6 +13,8 @@ vi.mock('../api/client', () => ({
   api: {
     listReports: vi.fn(),
     getReportDetails: vi.fn(),
+    getSession: vi.fn().mockResolvedValue({ authenticated: true, demo_mode: true, user: { role: "analyst", username: "testuser" }, csrf_token: "test" }),
+    demoLogin: vi.fn().mockResolvedValue({ user: { role: "analyst", username: "testuser" } })
   }
 }));
 
