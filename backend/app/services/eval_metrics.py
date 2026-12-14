@@ -91,6 +91,25 @@ def compute_classification_metrics(
             ece, mce, _ = compute_calibration_curve(y_binary, p_scores, num_bins=10)
             metrics["expected_calibration_error"] = round(ece, 4)
             metrics["max_calibration_error"] = round(mce, 4)
+            # Matthews Correlation Coefficient (MCC) for binary classification
+            # Computed from the confusion matrix: TP, FP, FN, TN
+            if len(classes) == 2:
+                # Find positions for the two classes
+                pos_class = classes[1]  # '1' alphabetically
+                neg_class = classes[0]  # '0' alphabetically
+                
+                tp = sum(1 for yt, yp in zip(y_true, y_pred) if yt == pos_class and yp == pos_class)
+                fp = sum(1 for yt, yp in zip(y_true, y_pred) if yt != pos_class and yp == pos_class)
+                fn = sum(1 for yt, yp in zip(y_true, y_pred) if yt == pos_class and yp != pos_class)
+                tn = n - tp - fp - fn
+                
+                denominator = math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+                if denominator > 0:
+                    mcc = (tp * tn - fp * fn) / denominator
+                    metrics["matthews_correlation"] = round(mcc, 4)
+                else:
+                    metrics["matthews_correlation"] = 0.0
+
 
     return metrics
 

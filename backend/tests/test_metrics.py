@@ -44,6 +44,52 @@ def test_regression_metrics():
     assert metrics["r2"] > 0.95
     assert metrics["pearson_r"] > 0.95
 
+
+def test_classification_metrics_mcc_perfect():
+    """MCC should be 1.0 for perfect binary classification."""
+    y_true = ["1"] * 50 + ["0"] * 50
+    y_pred = ["1"] * 50 + ["0"] * 50
+    probs = [0.9] * 50 + [0.1] * 50
+    metrics = compute_classification_metrics(y_true, y_pred, probabilities=probs)
+    assert "matthews_correlation" in metrics
+    assert metrics["matthews_correlation"] == 1.0
+
+
+def test_classification_metrics_mcc_all_wrong():
+    """MCC should be -1.0 when all predictions are wrong."""
+    y_true = ["1"] * 50 + ["0"] * 50
+    y_pred = ["0"] * 50 + ["1"] * 50  # all flipped
+    probs = [0.1] * 50 + [0.9] * 50
+    metrics = compute_classification_metrics(y_true, y_pred, probabilities=probs)
+    assert "matthews_correlation" in metrics
+    assert metrics["matthews_correlation"] == -1.0
+
+
+def test_classification_metrics_mcc_imbalanced_perfect():
+    """MCC should be 1.0 for perfect prediction on imbalanced data."""
+    y_true = ["1"] * 5 + ["0"] * 95
+    y_pred = ["1"] * 5 + ["0"] * 95
+    probs = [0.9] * 5 + [0.1] * 95
+    metrics = compute_classification_metrics(y_true, y_pred, probabilities=probs)
+    assert "matthews_correlation" in metrics
+    assert metrics["matthews_correlation"] == 1.0
+
+
+def test_classification_metrics_mcc_no_probs():
+    """MCC should not be computed when no probabilities provided."""
+    y_true = ["1"] * 50 + ["0"] * 50
+    y_pred = ["1"] * 50 + ["0"] * 50
+    metrics = compute_classification_metrics(y_true, y_pred)
+    assert "matthews_correlation" not in metrics
+
+
+def test_classification_metrics_mcc_single_class():
+    """MCC should not be computed when only one class present."""
+    y_true = ["0"] * 100
+    y_pred = ["0"] * 100
+    probs = [0.5] * 100
+    metrics = compute_classification_metrics(y_true, y_pred, probabilities=probs)
+    assert "matthews_correlation" not in metrics
 def test_empty_metrics():
     assert compute_classification_metrics([], []) == {}
     assert compute_regression_metrics([], []) == {}
