@@ -218,14 +218,13 @@ describe('Frontend Component Tests', () => {
       </AuthProvider>
     );
 
-    // Wait for reports to load - initial state shows "Report Comparison"
-    await waitFor(() => {
-      expect(screen.getByText('Report Comparison')).toBeInTheDocument();
-    });
+    // "Report Comparison" text is rendered immediately on mount
+    expect(screen.getByText('Report Comparison')).toBeInTheDocument();
 
-    // Check that report list is rendered (checkboxes for selection)
-    expect(screen.getByRole('checkbox', { name: /Report 1/i })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Report 2/i })).toBeInTheDocument();
+    // Wait for reports to finish loading and checkboxes to appear
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox', { name: /Report 1/i })).toBeInTheDocument();
+    });
 
     // Select first report - this will trigger load
     const checkbox1 = screen.getByRole('checkbox', { name: /Report 1/i });
