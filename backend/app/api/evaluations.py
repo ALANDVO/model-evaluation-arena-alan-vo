@@ -189,7 +189,10 @@ def get_report_details(report_id: int, db: Session = Depends(get_db), current_us
 def export_report(report_id: int, format: str = Query("json", pattern="^(json|csv)$"), db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     r = db.query(EvaluationReport).filter(EvaluationReport.id == report_id).first()
     if not r: raise HTTPException(404, "Evaluation report not found")
-    metrics_list = json.loads(r.metrics_summary)
+    try:
+        metrics_list = json.loads(r.metrics_summary)
+    except json.JSONDecodeError:
+        raise HTTPException(400, detail="Invalid metrics_summary in evaluation report")
     if format == "json":
         data = {"report_id": r.id, "title": r.title, "dataset_id": r.dataset_id, "models_summary": metrics_list, "paired_comparisons": json.loads(r.paired_comparisons), "slice_disparities": json.loads(r.slice_disparities), "created_at": r.created_at.isoformat()}
         return Response(content=json.dumps(data, indent=2), media_type="application/json", headers={"Content-Disposition": f"attachment; filename=arena_report_{report_id}.json"})
